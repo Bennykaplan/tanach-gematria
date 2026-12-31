@@ -1,0 +1,19 @@
+# Pings the API and the MCP server so free-tier instances stay warm and the
+# database never goes idle. Uses repository variables API_URL and MCP_URL.
+name: keepalive
+on:
+  schedule:
+    - cron: "*/10 11-23 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API
+        run: curl -fsS -m 120 -H "Authorization: Bearer ${{ secrets.API_KEY }}" "${{ vars.API_URL }}/v1/books" -o /dev/null
+      - name: Ping MCP server
+        run: |
+          curl -fsS -m 120 -X POST "${{ vars.MCP_URL }}" \
+            -H "Authorization: Bearer ${{ secrets.API_KEY }}" -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_books","arguments":{}}}' -o /dev/null

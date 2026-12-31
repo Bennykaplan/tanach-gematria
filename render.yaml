@@ -1,0 +1,28 @@
+# Render Blueprint: the REST API and the MCP server as two web services.
+services:
+  - type: web
+    name: tanach-gematria-api
+    runtime: python
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --proxy-headers
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: API_KEY
+        sync: false   # secret; set in the dashboard
+      - key: DATABASE_URL
+        sync: false   # Postgres URL; set in the dashboard
+  - type: web
+    name: tanach-gematria-mcp
+    runtime: python
+    rootDir: mcp_server
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: API_KEY
+        sync: false   # secret; set in the dashboard
+      - key: API_URL
+        sync: false   # the API service's public URL
