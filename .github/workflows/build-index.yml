@@ -1,0 +1,22 @@
+# One-time (or on-demand) load of the gematria index into the hosted Postgres.
+# Run it from the Actions tab. Needs repository secret DATABASE_URL.
+name: build-index
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: openscriptures/morphhb
+          path: morphhb
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r indexer/requirements.txt
+      - run: python indexer/build_index.py --wlc morphhb/wlc --db "$DATABASE_URL"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
